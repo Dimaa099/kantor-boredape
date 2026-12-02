@@ -90,29 +90,44 @@
       #hud-top > * { pointer-events: auto; }
       .title-card {
         background: var(--panel); border: 1px solid var(--panel-edge);
-        border-radius: 14px; padding: 10px 14px; max-width: min(430px, 62vw);
+        border-radius: 999px; padding: 6px 8px 6px 14px;
+        display: flex; align-items: center; gap: 10px;
         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       }
       .title-card h1 {
-        font-family: "Sora", sans-serif; font-size: 17px; font-weight: 800;
-        margin: 0; letter-spacing: 0.01em;
+        font-family: "Sora", sans-serif; font-size: 15px; font-weight: 800;
+        margin: 0; letter-spacing: 0.01em; white-space: nowrap;
       }
       .title-card h1 .amber { color: var(--accent); }
-      .title-card .sub { font-size: 12px; color: var(--ink-dim); margin-top: 2px; font-weight: 600; }
       #clock {
-        font-family: "Sora", sans-serif; font-weight: 700; font-size: 13px; margin-top: 7px;
+        font-family: "Sora", sans-serif; font-weight: 700; font-size: 12px;
         display: inline-block; background: var(--chip); border: 1px solid var(--panel-edge);
-        padding: 3px 9px; border-radius: 999px;
+        padding: 3px 9px; border-radius: 999px; white-space: nowrap;
       }
       #ticker {
-        margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--ink);
-        transition: opacity 0.45s ease; min-height: 15px;
+        font-size: 11.5px; font-weight: 600; color: var(--ink-dim);
+        transition: opacity 0.45s ease; min-height: 15px; line-height: 1.45;
+        border-top: 1px solid var(--panel-edge); padding-top: 8px;
       }
       #ticker.fade { opacity: 0; }
       #ticker b { color: var(--accent); font-weight: 800; }
 
-      .controls { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-      .btn-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+      .controls { position: relative; display: flex; flex-direction: column; align-items: flex-end; }
+      #btn-menu { display: inline-flex; align-items: center; gap: 6px; }
+      #btn-menu .chev { font-size: 10px; transition: transform 0.2s ease; }
+      #btn-menu[aria-expanded="true"] .chev { transform: rotate(180deg); }
+      .controls-panel {
+        position: absolute; top: calc(100% + 8px); right: 0; z-index: 8;
+        width: min(300px, calc(100vw - 24px));
+        background: var(--panel); border: 1px solid var(--panel-edge);
+        border-radius: 14px; padding: 10px;
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        display: none; flex-direction: column; gap: 8px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      }
+      .controls-panel.open { display: flex; }
+      .cp-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-dim); font-weight: 800; }
+      .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
       button {
         font-family: "Manrope", sans-serif; font-weight: 700; font-size: 12.5px;
         color: var(--ink); background: var(--chip); border: 1px solid var(--panel-edge);
@@ -130,8 +145,9 @@
         width: min(860px, calc(100vw - 20px));
       }
       .chip {
-        display: inline-flex; align-items: center; gap: 7px;
-        border-radius: 999px; padding: 0 13px;
+        display: inline-flex; align-items: center; gap: 5px;
+        border-radius: 999px; padding: 0 10px;
+        min-height: 30px; font-size: 11.5px;
       }
       .chip .cdot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
       .chip.sel { background: var(--accent); color: #1c1503; border-color: var(--accent); }
@@ -163,12 +179,35 @@
         backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       }
       @media (max-width: 900px) { #hint { display: none; } }
+      #btn-ui {
+        right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 6;
+        font-size: 11.5px; min-height: 32px; padding: 0 12px; opacity: 0.92;
+      }
+      #hud-top, #chips, #hint, #labels { transition: opacity 0.25s ease; }
+      #stage.ui-hidden #hud-top, #stage.ui-hidden #chips,
+      #stage.ui-hidden #hint, #stage.ui-hidden #labels {
+        opacity: 0; pointer-events: none;
+      }
+      #stage.ui-hidden #hud-top *, #stage.ui-hidden #chips * { pointer-events: none; }
       @media (max-width: 640px) {
-        .title-card { max-width: 56vw; padding: 8px 11px; }
-        .title-card h1 { font-size: 14.5px; }
-        #ticker { display: none; }
+        #hud-top { align-items: flex-start; gap: 8px; }
+        .title-card {
+          flex-direction: column; align-items: flex-start; gap: 3px;
+          padding: 7px 11px; border-radius: 14px;
+        }
+        .title-card h1 { font-size: 13px; }
+        #clock { font-size: 10.5px; padding: 2px 7px; }
+        button { min-height: 32px; font-size: 11.5px; padding: 0 11px; }
+        .chip { min-height: 28px; }
+        #chips {
+          gap: 5px; width: calc(100vw - 16px);
+          bottom: calc(max(8px, env(safe-area-inset-bottom)) + 38px);
+        }
+        .agent-label .tag { padding: 2px 7px 3px; border-radius: 7px; }
+        .agent-label .nm { font-size: 11px; }
+        .agent-label .rl { display: none; }
         #panel {
-          top: auto; bottom: 108px; right: 12px; left: 12px; width: auto;
+          top: auto; bottom: 116px; right: 12px; left: 12px; width: auto;
           transform: translateY(12px);
         }
         #panel.open { transform: translateY(0); }
@@ -238,20 +277,24 @@
     <div class="ui" id="hud-top">
       <div class="title-card">
         <h1>Kantor Tim <span class="amber">Bounty</span></h1>
-        <div class="sub">6 agen AI lagi garap bounty lu, bro. Ketuk agennya buat liat tugasnya.</div>
         <span id="clock">--:--:-- WIB</span>
-        <div id="ticker"></div>
       </div>
       <div class="controls">
-        <div class="btn-row" role="group" aria-label="Sudut kamera">
-          <button id="btn-wide" class="on" type="button">Kamera Luas</button>
-          <button id="btn-top" type="button">Dari Atas</button>
-          <button id="btn-screen" type="button">Poster BoredApe</button>
-        </div>
-        <div class="btn-row" role="group" aria-label="Tampilan">
-          <button id="btn-rotate" class="on" type="button">Putar Otomatis</button>
-          <button id="btn-night" type="button">Mode Malam</button>
-          <button id="btn-labels" class="on" type="button">Label Nama</button>
+        <button id="btn-menu" type="button" aria-expanded="false" aria-controls="controls-panel">Kontrol <span class="chev" aria-hidden="true">▾</span></button>
+        <div class="controls-panel" id="controls-panel">
+          <span class="cp-label">Kamera</span>
+          <div class="btn-row" role="group" aria-label="Sudut kamera">
+            <button id="btn-wide" class="on" type="button">Kamera Luas</button>
+            <button id="btn-top" type="button">Dari Atas</button>
+            <button id="btn-screen" type="button">Poster BoredApe</button>
+          </div>
+          <span class="cp-label">Tampilan</span>
+          <div class="btn-row" role="group" aria-label="Tampilan">
+            <button id="btn-rotate" class="on" type="button">Putar Otomatis</button>
+            <button id="btn-night" type="button">Mode Malam</button>
+            <button id="btn-labels" class="on" type="button">Label Nama</button>
+          </div>
+          <div id="ticker"></div>
         </div>
       </div>
     </div>
@@ -273,6 +316,8 @@
     </aside>
 
     <nav class="ui" id="chips" aria-label="Pilih agen"></nav>
+
+    <button class="ui" id="btn-ui" type="button" aria-pressed="false">Sembunyikan UI</button>
     </section>
 
     <main>
@@ -1018,6 +1063,27 @@
         labelsBtn.classList.toggle("on", labelsVisible);
       });
 
+      var uiBtn = document.getElementById("btn-ui");
+      uiBtn.addEventListener("click", function () {
+        var hidden = document.getElementById("stage").classList.toggle("ui-hidden");
+        uiBtn.textContent = hidden ? "Tampilkan UI" : "Sembunyikan UI";
+        uiBtn.setAttribute("aria-pressed", hidden ? "true" : "false");
+        uiBtn.classList.toggle("on", hidden);
+      });
+
+      var menuBtn = document.getElementById("btn-menu");
+      var controlsPanel = document.getElementById("controls-panel");
+      function setMenu(open) {
+        controlsPanel.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      menuBtn.addEventListener("click", function () {
+        setMenu(!controlsPanel.classList.contains("open"));
+      });
+      ["btn-wide", "btn-top", "btn-screen"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function () { setMenu(false); });
+      });
+
       var raycaster = new THREE.Raycaster();
       var pointer = new THREE.Vector2();
       var downX = 0, downY = 0, downT = 0;
@@ -1148,7 +1214,8 @@
           errBox.textContent = "Ada error: " + err.message;
         }
       }
-      selectAgent(0, false);
+      /* Panel detail TIDAK dibuka otomatis: kantor tampil bersih saat halaman dimuat.
+         Panel hanya muncul saat user mengetuk agen / chip / kartu agen. */
       animate();
 
       window.addEventListener("resize", function () {
